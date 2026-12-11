@@ -20,6 +20,8 @@
 --mute:light-dark(#7a778a,#a5a1b4);--acc:light-dark(#7468b0,#bcb2f0);--chip:light-dark(#f4f2ec,#2e2c37);--warn:light-dark(#c4513c,#f29a86);
 --card:light-dark(#fffefb,#2a2933);--field:light-dark(#fffefb,#1d1c24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 화이트 모드: 하늘색·아이보리 대신 깨끗한 흰색·회색 */
+:root[data-skin=white]{--desk:#f4f5f7;--page:#ffffff;--line:#eceef2;--chip:#f3f4f6;--card:#ffffff;--field:#ffffff;--ink:#2e3038;--mute:#737684}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;margin:0;text-wrap:balance;word-break:keep-all}
@@ -35,6 +37,13 @@ button{cursor:pointer}
 .ck{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;cursor:pointer}.ck input{width:18px;height:18px;accent-color:var(--acc)}
 .tbtns{display:flex;flex-wrap:wrap;gap:8px}
 .swd{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--cover);margin-right:8px;vertical-align:-3px;box-shadow:inset 0 0 0 1px #0002}
+.mh{font:700 15px/1.3 "Noto Sans KR",sans-serif;margin:16px 0 8px;color:var(--mute)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.modes button{border:2px solid transparent;border-radius:14px;background:var(--chip);padding:10px;display:grid;gap:4px;text-align:left;color:var(--ink);min-height:44px}
+.modes button[aria-pressed=true]{border-color:var(--ink)}
+.modes i{height:46px;border-radius:8px;box-shadow:inset 0 0 0 1px #0002}
+.md-color i{background:linear-gradient(90deg,#e8f3fb 0 35%,#fffdf6 35%)}.md-white i{background:linear-gradient(90deg,#f4f5f7 0 35%,#fff 35%)}.md-dark i{background:linear-gradient(90deg,#121a22 0 35%,#24232c 35%)}
+.modes small{font-size:12px;color:var(--mute)}
 .covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0}
 .covers button{border:2px solid transparent;border-radius:14px;background:var(--chip);padding:8px;font-size:13px;display:grid;gap:6px;justify-items:center;min-height:44px}
 .covers button i{width:100%;height:46px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px #0001}
@@ -239,7 +248,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <p class="desc">책갈피를 눌러 팀별 목표와 각자 할 일을 관리하고, 주차별 목표 대비 진행 상황을 확인해요. 내용은 이 브라우저에 자동 저장돼요.</p>
   <span class="saved" id="saved">불러오는 중…</span></div>
   <span class="sp"></span>
-  <div class="tbtns"><button class="btn" data-act="cover"><span class="swd" aria-hidden="true"></span>표지 색</button>
+  <div class="tbtns"><button class="btn" data-act="cover"><span class="swd" aria-hidden="true"></span>화면 · 표지</button>
   <button class="btn" data-act="members">팀원 관리</button>
   <button class="btn" data-act="settings">기간 · 백업</button></div>
 </div>
@@ -282,6 +291,13 @@ function themeHead(t,inner,right=''){
 }
 const WORK=TEAMS.slice(1);
 const SWATCH=['#7d6db5','#5b86b8','#c97f9a','#5f9e7c','#d08f55','#4e9c9c','#c46565','#a07b55','#8a8a4e','#a979b8','#4f67b0','#6e7184'];
+/* 개인 설정(표지 색 · 화면 모드): 백업 파일에 들어가지 않고 이 브라우저에만 저장 → 팀 백업을 불러와도 내 설정은 그대로 */
+const PREF_KEY="teamDiary.prefs", MODES=[["color","기본 컬러","하늘색 배경 · 아이보리 속지"],["white","화이트","흰 배경 · 흰 속지"],["dark","다크","어두운 화면"]];
+let PREF={cover:"#9fb1c8",mode:"color"};
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"null");if(p)PREF={...PREF,...p};else{const d=JSON.parse(localStorage.getItem("teamDiary.v1")||"null");if(d&&/^#[0-9a-f]{6}$/i.test(d.cover||""))PREF.cover=d.cover}}catch(e){}
+const savePref=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify(PREF))}catch(e){}};
+function applyPref(){const r=document.documentElement;r.style.setProperty("--cover",PREF.cover);r.dataset.theme=PREF.mode==="dark"?"dark":"light";if(PREF.mode==="white")r.dataset.skin="white";else delete r.dataset.skin}
+applyPref();
 const COVERS=[['더스티 블루','#9fb1c8'],['세이지 그린','#a9bba5'],['라벤더','#c9c3e6'],['로즈','#d9b8be'],['리넨 베이지','#d6cab8'],['스카이','#a9cbe3'],['살구','#efc7a8'],['그레이','#b9bcc6'],['차콜','#5b5f6b']];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -497,7 +513,7 @@ function renderTabs(){
     return `<button class="tab" style="--c:${t.c};color:${t.fg};--hl:${t.hl}" data-tab="${t.id}" aria-current="${t.id===view}">${ICON(t.id,"tic")}${t.name}${open}</button>`}).join('');
 }
 function render(){
-  document.documentElement.style.setProperty('--cover',S.cover||'#9fb1c8');
+  applyPref();
   renderTabs();renderTop();
   $('#page').style.setProperty('--tc',teamOf(view).d);
   view==='overview'?renderOverview():renderTeam(view);
@@ -675,10 +691,11 @@ function membersModal(){
   sheet.querySelector('#memberForm [name=name]').focus();
 }
 function coverModal(){
-  const cur=(S.cover||'').toLowerCase();
-  open(`<h3>표지 색</h3><p class="note">눌러 보면 바로 바뀌어요. 마음에 드는 색에서 닫으면 저장돼요.</p>
-   <div class="covers">${COVERS.map(([n,c])=>`<button style="--c:${c}" data-cover="${c}" aria-pressed="${c===cur}"><i></i>${n}</button>`).join('')}</div>
-   <label class="f">직접 고르기<input type="color" id="coverIn" value="${esc(S.cover)}" style="max-width:120px;padding:2px"></label>
+  const cur=(PREF.cover||"").toLowerCase();
+  open(`<h3>화면 · 표지</h3><p class="note">눌러 보면 바로 바뀌어요. 이 설정은 <b>나만</b> 보이고, 팀 백업 파일을 불러와도 바뀌지 않아요.</p>
+   <h4 class="mh">화면 모드</h4><div class="modes">${MODES.map(([k,n,s])=>`<button data-mode="${k}" aria-pressed="${PREF.mode===k}" class="md-${k}"><i></i><b>${n}</b><small>${s}</small></button>`).join("")}</div>
+   <h4 class="mh">표지 색</h4><div class="covers">${COVERS.map(([n,c])=>`<button style="--c:${c}" data-cover="${c}" aria-pressed="${c===cur}"><i></i>${n}</button>`).join("")}</div>
+   <label class="f">직접 고르기<input type="color" id="coverIn" value="${esc(PREF.cover)}" style="max-width:120px;padding:2px"></label>
    <div class="row"><button class="btn pri" data-act="close">닫기</button></div>`);
 }
 function settingsModal(){
@@ -724,7 +741,8 @@ document.addEventListener('click',e=>{
   if(d.gopen){ui.gopen[d.gopen]=true;const el=document.querySelector(`[data-gd="${d.gopen}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}return}
   if(d.st){ui.status=d.st;render();return}
   if(d.toggle){const t=S.tasks.find(x=>x.id===d.toggle);t.progress=t.progress>=100?0:100;save();render();return}
-  if(d.cover){S.cover=d.cover;save();render();sheet.querySelectorAll('[data-cover]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cover===d.cover));$('#coverIn').value=d.cover;return}
+  if(d.mode){PREF.mode=d.mode;savePref();applyPref();sheet.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===d.mode));render();return}
+  if(d.cover){PREF.cover=d.cover;savePref();applyPref();sheet.querySelectorAll('[data-cover]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cover===d.cover));$('#coverIn').value=d.cover;return}
   if(d.mteam){const m=member(d.mteam),i=m.teams.indexOf(view);i<0?m.teams.push(view):m.teams.splice(i,1);save();render();return}
   if(d.pdone){const p=S.personal.find(x=>x.id===d.pdone);p.done=!p.done;save();render();return}
   if(d.pdel){const sn=snap(),p=S.personal.find(x=>x.id===d.pdel);S.personal=S.personal.filter(x=>x.id!==d.pdel);save();render();toast(`「${p.text}」을(를) 지웠어요`,sn);return}
@@ -780,7 +798,7 @@ document.addEventListener('change',e=>{
   if(el.dataset.prog){const t=S.tasks.find(x=>x.id===el.dataset.prog);t.progress=+el.value;save();render()}
   else if(el.dataset.wgoal){S.weeks[+el.dataset.wgoal].goal=el.value.trim();save()}
   else if(el.dataset.wtarget){S.weeks[+el.dataset.wtarget].target=clamp(el.value);save();render()}
-  else if(el.id==='coverIn'){S.cover=el.value;save();render();sheet.querySelectorAll('[data-cover]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cover===el.value))}
+  else if(el.id==='coverIn'){PREF.cover=el.value;savePref();applyPref();sheet.querySelectorAll('[data-cover]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cover===el.value))}
   else if(el.id==='autoDl'){S.autoDownload=el.checked;save()}
   else if(el.id==='whoF'){ui.who=el.value;render()}
   else if(el.dataset.mname){const m=member(el.dataset.mname);m.name=el.value.trim()||m.name;save();render()}
