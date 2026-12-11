@@ -44,6 +44,10 @@ button{cursor:pointer}
 .modes i{height:46px;border-radius:8px;box-shadow:inset 0 0 0 1px #0002}
 .md-color i{background:linear-gradient(90deg,#e8f3fb 0 35%,#fffdf6 35%)}.md-white i{background:linear-gradient(90deg,#f4f5f7 0 35%,#fff 35%)}.md-dark i{background:linear-gradient(90deg,#121a22 0 35%,#24232c 35%)}
 .modes small{font-size:12px;color:var(--mute)}
+.imp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+.impc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;align-content:start;justify-items:start}
+.impc.rec{border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.impc .note{margin:0}.badge{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#fff;vertical-align:2px}
 .covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0}
 .covers button{border:2px solid transparent;border-radius:14px;background:var(--chip);padding:8px;font-size:13px;display:grid;gap:6px;justify-items:center;min-height:44px}
 .covers button i{width:100%;height:46px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px #0001}
@@ -393,11 +397,11 @@ function load(){
 function migrate(d){
   const b=sample();
   const o={v:2,project:{...b.project,...(d.project||{})},
-    members:(Array.isArray(d.members)?d.members:[]).map(m=>({id:m.id||uid(),name:String(m.name||'이름 없음'),color:m.color||'#6e7184',role:m.role==='팀장'?'팀장':'팀원',focus:typeof m.focus==='string'?m.focus:(DEFAULT_FOCUS[m.name]||''),teams:(Array.isArray(m.teams)?m.teams:[]).filter(t=>WORK.some(w=>w.id===t))})),
-    personal:(Array.isArray(d.personal)?d.personal:[]).filter(p=>p&&p.member&&p.team).map(p=>({id:p.id||uid(),member:p.member,team:p.team,text:String(p.text||''),due:p.due||'',done:!!p.done})),
-    tasks:(Array.isArray(d.tasks)?d.tasks:[]).map(t=>({id:t.id||uid(),team:WORK.some(w=>w.id===t.team)?t.team:'leader',title:String(t.title||'제목 없음'),req:String(t.req||''),prio:t.prio==='필수'||t.prio==='확장'?t.prio:'',memo:t.memo||'',assignee:t.assignee||'',start:t.start||today(),end:t.end||t.start||today(),progress:clamp(t.progress)})),
+    members:(Array.isArray(d.members)?d.members:[]).map(m=>({id:m.id||uid(),u:+m.u||0,name:String(m.name||'이름 없음'),color:m.color||'#6e7184',role:m.role==='팀장'?'팀장':'팀원',focus:typeof m.focus==='string'?m.focus:(DEFAULT_FOCUS[m.name]||''),teams:(Array.isArray(m.teams)?m.teams:[]).filter(t=>WORK.some(w=>w.id===t))})),
+    personal:(Array.isArray(d.personal)?d.personal:[]).filter(p=>p&&p.member&&p.team).map(p=>({id:p.id||uid(),u:+p.u||0,member:p.member,team:p.team,text:String(p.text||''),due:p.due||'',done:!!p.done})),
+    tasks:(Array.isArray(d.tasks)?d.tasks:[]).map(t=>({id:t.id||uid(),u:+t.u||0,team:WORK.some(w=>w.id===t.team)?t.team:'leader',title:String(t.title||'제목 없음'),req:String(t.req||''),prio:t.prio==='필수'||t.prio==='확장'?t.prio:'',memo:t.memo||'',assignee:t.assignee||'',start:t.start||today(),end:t.end||t.start||today(),progress:clamp(t.progress)})),
     cover:/^#[0-9a-f]{6}$/i.test(d.cover||'')?d.cover:'#9fb1c8',
-    history:d.history&&typeof d.history==='object'?d.history:{},weeks:Array.isArray(d.weeks)?d.weeks:[],lastBackup:d.lastBackup||null,savedAt:d.savedAt||null,autoDownload:!!d.autoDownload};
+    history:d.history&&typeof d.history==='object'?d.history:{},weeks:Array.isArray(d.weeks)?d.weeks:[],lastBackup:d.lastBackup||null,savedAt:d.savedAt||null,autoDownload:!!d.autoDownload,deleted:d.deleted&&typeof d.deleted==="object"?d.deleted:{},projectU:+d.projectU||0};
   if(o.members.every(m=>!m.teams.length)) o.members.forEach(m=>{m.teams=[...(DEFAULT_TEAMS[m.name]||[])]});
   o.seeds=Array.isArray(d.seeds)?d.seeds.slice():[];
   if(!o.seeds.includes(SEED_ID)){
@@ -427,10 +431,25 @@ function weekList(){
 }
 function ensureWeeks(){
   const W=weekList(), n=W.length;
-  S.weeks=W.map((_,i)=>{const w=S.weeks[i]||{};return {goal:String(w.goal||''),target:w.target==null||w.target===''?Math.round((i+1)/n*100):clamp(w.target),done:!!w.done}});
+  S.weeks=W.map((_,i)=>{const w=S.weeks[i]||{};return {goal:String(w.goal||''),target:w.target==null||w.target===''?Math.round((i+1)/n*100):clamp(w.target),done:!!w.done,u:+w.u||0}});
 }
 const avg=ts=>ts.length?Math.round(ts.reduce((a,t)=>a+t.progress,0)/ts.length):0;
+/* ---------- 병합용 변경 기록: 저장할 때마다 바뀐 항목에 수정 시각(u), 사라진 항목은 삭제 기록(deleted)에 남김 ---------- */
+let HASH=null, HASH_S=null;
+const natKey=(kind,x)=>kind==='t'?`t|${x.team}|${x.title}`:kind==='m'?`m|${x.name}`:'';
+function stamp(){
+  if(HASH_S!==S){HASH=null;HASH_S=S}   // 데이터를 통째로 바꾼 직후(불러오기·되돌리기 등)는 기준만 다시 잡음
+  const now=Date.now(), prev=HASH, next={}, h=x=>{const {u,...r}=x;return JSON.stringify(r)};
+  S.deleted=S.deleted||{};
+  const track=(kind,arr)=>arr.forEach(x=>{const k=kind+':'+x.id, v=h(x);next[k]=v;if(prev&&prev[k]!==v)x.u=now;else if(!x.u)x.u=0});
+  track('t',S.tasks);track('p',S.personal);track('m',S.members);
+  S.weeks.forEach((w,i)=>{const k='w:'+i,v=h(w);next[k]=v;if(prev&&prev[k]!==v)w.u=now;else if(!w.u)w.u=0});
+  const pj=JSON.stringify(S.project);next.project=pj;if(prev&&prev.project!==pj)S.projectU=now;
+  if(prev)Object.keys(prev).forEach(k=>{if(/^[tpm]:/.test(k)&&!(k in next)){S.deleted[k.slice(2)]=now;try{const nk=natKey(k[0],JSON.parse(prev[k]));if(nk)S.deleted[nk]=now}catch(e){}}});
+  HASH=next;
+}
 function save(){
+  stamp();
   S.history[today()]=avg(S.tasks);
   S.savedAt=new Date().toISOString();
   try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}
@@ -482,7 +501,7 @@ function downloadBackup(){
   S.lastBackup=new Date().toISOString();save();
 }
 
-S=load(); ensureWeeks();
+S=load(); ensureWeeks(); stamp();
 if(!S.savedAt) save();
 
 let view=location.hash.slice(1); if(!TEAMS.some(t=>t.id===view)) view='overview';
@@ -706,11 +725,16 @@ function settingsModal(){
    <p class="note">기간을 바꾸면 주차가 7일 단위로 다시 나뉘고, 적어 둔 주차 목표는 순서대로 남아요.</p>
    <div class="row"><button class="btn pri">기간 저장</button></div></form>
    <hr><h3 style="font-size:20px">백업</h3>
-   <p class="note" style="margin-bottom:10px">데이터는 이 브라우저에만 저장돼요. 일주일에 한 번 백업 파일을 저장해 두고, 팀원에게 파일을 보내면 같은 내용을 불러올 수 있어요.</p>
-   <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="download">백업 파일 저장</button><button class="btn" data-act="copy">텍스트로 복사</button>
-   <label class="btn" style="display:inline-flex;align-items:center">파일 불러오기<input type="file" accept=".json,application/json" id="fileIn" hidden></label></div>
+   <p class="note" style="margin-bottom:10px">데이터는 이 브라우저에만 저장돼요. 백업 파일을 저장해 팀원과 주고받으세요.</p>
+   <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="download">백업 파일 저장</button><button class="btn" data-act="copy">텍스트로 복사</button></div>
+   <div class="imp">
+    <div class="impc rec"><b>병합해서 불러오기 <span class="badge">추천</span></b><p class="note">내 내용은 그대로 두고 팀원 파일을 합쳐요. 같은 항목은 더 최근에 고친 쪽이 남고, 지운 항목은 지워져요. 여러 명 파일을 하나씩 차례로 넣으면 돼요.</p>
+     <label class="btn pri" style="display:inline-flex;align-items:center">파일 병합<input type="file" accept=".json,application/json" id="mergeIn" multiple hidden></label></div>
+    <div class="impc"><b>통째로 바꾸기</b><p class="note">내 내용을 지우고 파일 내용으로 바꿔요. 새 기기에서 처음 시작할 때만 쓰세요.</p>
+     <label class="btn" style="display:inline-flex;align-items:center">파일로 바꾸기<input type="file" accept=".json,application/json" id="fileIn" hidden></label></div>
+   </div>
    <label class="f" style="margin-top:12px">또는 백업 텍스트 붙여넣기<textarea id="pasteIn" placeholder='{"v":2, ...}'></textarea></label>
-   <div class="row"><button class="btn" data-act="restore">붙여넣은 내용 불러오기</button></div>
+   <div class="row" style="justify-content:flex-start"><button class="btn pri" data-act="mergepaste">붙여넣은 내용 병합</button><button class="btn" data-act="restore">붙여넣은 내용으로 바꾸기</button></div>
    <p class="note" id="bkMsg" role="status"></p>
    <hr><h3 style="font-size:20px">자동 백업</h3>
    ${fhState==='unsupported'?'<p class="note">이 브라우저는 파일 자동 저장을 지원하지 않아요. PC의 크롬이나 엣지에서 열면 쓸 수 있어요. 대신 아래 「하루 한 번 자동 다운로드」를 켜 두세요.</p>'
@@ -724,6 +748,48 @@ function settingsModal(){
 function restore(text){
   try{const d=JSON.parse(text);if(!d||!Array.isArray(d.tasks))throw 0;S=migrate(d);ensureWeeks();S.lastBackup=new Date().toISOString();save();render();$('#bkMsg').textContent=`불러왔어요: 할 일 ${S.tasks.length}개, 팀원 ${S.members.length}명`}
   catch(e){$('#bkMsg').textContent='백업 형식이 아니에요. 저장한 파일이나 복사한 텍스트를 그대로 넣어 주세요.'}
+}
+async function mergeFiles(files){
+  const sn=snap(), t={add:0,upd:0,del:0}; let n=0;
+  for(const f of files){const c=mergeIn(await f.text(),true);if(c){n++;t.add+=c.add;t.upd+=c.upd;t.del+=c.del}}
+  if(!n)return; close();render();toast(`${n}개 파일 병합 · 새 항목 ${t.add} · 갱신 ${t.upd} · 삭제 ${t.del}`,sn);
+}
+/* 병합해서 불러오기: 내 데이터는 두고 상대 파일 내용을 합침
+   같은 항목 판단 = 같은 id, 없으면 할 일은 「팀+제목」, 팀원은 「이름」, 개인 할 일은 「사람+팀+내용」
+   둘 다 고친 항목은 더 최근에 고친 쪽, 한쪽에서 지운 항목은 지운 뒤에 다시 고치지 않았으면 지움 */
+function mergeIn(text,batch){
+  let d;
+  try{d=JSON.parse(text);if(!d||!Array.isArray(d.tasks))throw 0;d=migrate(d)}
+  catch(e){$('#bkMsg').textContent='백업 형식이 아니에요. 저장한 파일이나 복사한 텍스트를 그대로 넣어 주세요.';return null}
+  stamp();
+  const sn=snap(), c={add:0,upd:0,del:0};
+  const del={...(S.deleted||{})};Object.entries(d.deleted||{}).forEach(([k,v])=>{if(!(del[k]>=v))del[k]=v});
+  const dead=(kind,x)=>{const t=Math.max(del[x.id]||0,del[natKey(kind,x)]||0);return t>(x.u||0)};
+  const idMap={};
+  d.members.forEach(m=>{const me=S.members.find(x=>x.id===m.id)||S.members.find(x=>x.name===m.name);
+    if(me){idMap[m.id]=me.id;if((m.u||0)>(me.u||0)){Object.assign(me,{...m,id:me.id});c.upd++}}
+    else if(!dead('m',m)){S.members.push(m);idMap[m.id]=m.id;c.add++}});
+  const mapM=id=>idMap[id]||id;
+  d.tasks.forEach(t=>{t.assignee=t.assignee?mapM(t.assignee):''});
+  d.personal.forEach(p=>{p.member=mapM(p.member)});
+  const mergeList=(kind,mine,theirs,key)=>theirs.forEach(x=>{const me=mine.find(y=>y.id===x.id)||mine.find(y=>key(y)===key(x));
+    if(me){if((x.u||0)>(me.u||0)){Object.assign(me,{...x,id:me.id});c.upd++}}
+    else if(!dead(kind,x)){mine.push(x);c.add++}});
+  mergeList('t',S.tasks,d.tasks,t=>t.team+'|'+t.title);
+  mergeList('p',S.personal,d.personal,p=>p.member+'|'+p.team+'|'+p.text);
+  const n0=S.tasks.length+S.personal.length+S.members.length;
+  S.tasks=S.tasks.filter(x=>!dead('t',x));S.personal=S.personal.filter(x=>!dead('p',x));S.members=S.members.filter(x=>!dead('m',x));
+  const ids=new Set(S.members.map(m=>m.id));S.personal=S.personal.filter(p=>ids.has(p.member));S.tasks.forEach(t=>{if(t.assignee&&!ids.has(t.assignee))t.assignee=''});
+  c.del=n0-(S.tasks.length+S.personal.length+S.members.length);
+  if((d.projectU||0)>(S.projectU||0)){S.project={...d.project};S.projectU=d.projectU;ensureWeeks()}
+  d.weeks.forEach((w,i)=>{if(S.weeks[i]&&(w.u||0)>(S.weeks[i].u||0)){S.weeks[i]={...w};c.upd++}});
+  Object.entries(d.history||{}).forEach(([k,v])=>{if(!(k in S.history))S.history[k]=v});
+  S.seeds=[...new Set([...(S.seeds||[]),...(d.seeds||[])])];
+  S.deleted=del;
+  HASH_S=null;   // 합친 결과를 새 기준으로 (합친 항목을 '방금 고침'으로 찍지 않음)
+  if(batch){save();return c}
+  save();close();render();
+  toast(`병합했어요 · 새 항목 ${c.add} · 갱신 ${c.upd} · 삭제 ${c.del}`,sn);
 }
 
 /* ---------- undo toast ---------- */
@@ -765,6 +831,7 @@ document.addEventListener('click',e=>{
   }
   else if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{S.lastBackup=new Date().toISOString();save();$('#bkMsg').textContent='복사했어요. 메모장 등에 붙여 넣어 보관하세요.'},()=>{$('#pasteIn').value=JSON.stringify(S);$('#bkMsg').textContent='자동 복사가 막혀 있어 아래 칸에 넣어 두었어요. 직접 복사해 주세요.'})}
   else if(a==='restore')restore($('#pasteIn').value);
+  else if(a==='mergepaste')mergeIn($('#pasteIn').value);
   else if(a==='reseed')twoStep(b,'정말 바꿀까요? 한 번 더 누르세요',()=>{const sn=snap();S={...sample(),history:S.history,lastBackup:S.lastBackup};ensureWeeks();save();close();render();toast('명세서 기반 초안으로 바꿨어요',sn)});
   else if(a==='wipe')twoStep(b,'정말 지울까요? 한 번 더 누르세요',()=>{const sn=snap();S={...migrate({}),members:[],tasks:[],history:{},weeks:[]};ensureWeeks();save();close();render();toast('모든 데이터를 지웠어요',sn)});
 });
@@ -805,6 +872,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.mrole){member(el.dataset.mrole).role=el.value;save();render()}
   else if(el.dataset.mcolor){const m=member(el.dataset.mcolor);m.color=el.value;el.parentElement.querySelector('.av').style.setProperty('--c',el.value);save();render()}
   else if(el.id==='fileIn'&&el.files[0]){el.files[0].text().then(restore)}
+  else if(el.id==='mergeIn'&&el.files.length){mergeFiles([...el.files])}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))close()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TEAMS.some(t=>t.id===h)&&h!==view){view=h;render()}});
