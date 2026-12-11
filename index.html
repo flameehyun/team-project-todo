@@ -48,6 +48,14 @@ button{cursor:pointer}
 .impc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:6px;align-content:start;justify-items:start}
 .impc.rec{border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:color-mix(in srgb,var(--acc) 7%,transparent)}
 .impc .note{margin:0}.badge{font-size:11px;padding:1px 7px;border-radius:6px;background:var(--acc);color:#fff;vertical-align:2px}
+.wkp{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--line));background:color-mix(in srgb,var(--acc) 5%,var(--card));border-radius:16px;padding:16px 18px;margin-bottom:20px}
+.wkp-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}.wkp-h h3{margin:0}
+.wkp-no{font-size:12px;letter-spacing:.06em;padding:2px 8px;border-radius:6px;background:var(--acc);color:#fff;vertical-align:3px;margin-left:4px;font-family:inherit}
+.wkp-d{color:var(--mute);font-size:14px}.wkp-v{margin-left:auto;font-weight:700;color:var(--acc);font-size:14px}
+.wkp-g{margin:8px 0 12px;line-height:1.6}
+.wkp-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 18px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px}
+.wkp-m ul{margin:6px 0 0;padding-left:18px;line-height:1.7}.wkp-m p{margin:6px 0 0;line-height:1.6;color:var(--mute)}
+.fullsec .full-b{padding:4px 14px 14px}
 .covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0}
 .covers button{border:2px solid transparent;border-radius:14px;background:var(--chip);padding:8px;font-size:13px;display:grid;gap:6px;justify-items:center;min-height:44px}
 .covers button i{width:100%;height:46px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px #0001}
@@ -354,11 +362,38 @@ function directionTasks(byName){
    T('security','AI 출력 검증 · 마스킹 · 장애 시 규칙 기반 대체','방향 15장','2027-01-08','2027-01-22','현님','승인되지 않은 조치는 실행하지 않음'),
    T('security','Red / Blue 검증 1~4차 (웹·권한 → 내부망 → SIEM·SOAR·AI → 재검증)','방향 26장','2027-01-22','2027-02-05','','허가된 자체 실습 환경 · 가상 데이터에서만')];
 }
+/* 주간 업무 계획 (팀플_첫주차_진행계획및목표.pdf): 주차마다 팀별 목표 문장 · 할 일(완료 기준) · 산출물 · 협의 */
+const W01='2026-12-14', WEEK1_ID='week01-plan-1214';
+const WPLAN={[W01]:{end:'2026-12-18',no:1,title:'설계 및 기획',
+  overview:{goal:'프로젝트 방향과 구현 범위를 합의하고, 다음 단계의 구축 기준을 마련한다. 이번 주에는 실제 개발·DB 구현·서버 구축을 진행하지 않는다.',
+   items:[['프로젝트 방향','목적·필요성·차별성 및 AI 자동화 최종 목표 합의'],['구축 범위','필수 기능과 선택 기능 구분'],['구단 운영 체계','부서·직급·담당 업무 정의'],['접근권한 공동 설계','업무상 필요한 권한과 제한할 권한 구분 · 최소권한 원칙으로 허용·차단 합의 (PM·DB → 보안 → 개발 → 공동 검토 → 문서 반영)'],['기술 스택','기술별 선정 이유 및 활용 목적 정리'],['전체 일정','2월 초까지 주차별 목표 설정'],['공식 문서 검토','웹·DB·보안 요구사항 간 충돌 및 누락 확인'],['제안서 · 요구사항 명세서 1차 기준본','제안서(WHY)와 명세서(WHAT) 내용 일치 · 공동 공간 등록 · 미결 사항과 다음 단계 일정 정리']],
+   out:['프로젝트 제안서 및 요구사항 명세서 1차 기준본','구단 조직도 · 구축 범위 · 전체 일정표','팀별 설계 자료 및 미결 사항 목록','구단 조직 및 역할 정의표 · 정보자산 분류표 · 접근권한 매트릭스'],
+   coop:'월~수: 팀별 설계 및 자료 작성 / 목: 교차 검토 / 금: 문서 통합 및 다음 주 목표 합의'},
+  leader:{goal:'프로젝트 기획을 구체화하고 팀별 산출물을 통합한다.',
+   items:[['프로젝트 기획','배경·목적·범위·기대효과 정리','은님'],['일정 관리','주차별 목표 및 팀별 일정 정의','은님'],['문서 통합','팀별 작성 내용 취합 및 중복·누락 검토','은님']],
+   out:['제안서 및 요구사항 명세서 1차 통합본','전체 일정표'],coop:'팀별 작성 → 자료 공유 → 웹·DB·보안 교차 검토 → PM 통합 → 전체 검토 및 기준본 확정'},
+  database:{goal:'데이터 구조를 구체화한다.',
+   items:[['기존 ERD 검토','필요 테이블과 제외 대상 구분'],['DB 구조 정의','컬럼·데이터 타입·PK·FK·관계 명시'],['DB 구축 범위','실제 구현과 가상 데이터 활용 대상 구분'],['직원 및 계정 구조','직원·부서·직급·계정·역할 관계 정의']],
+   out:['ERD 수정안 및 테이블 명세서','DB 구축 범위표'],coop:'개발팀: 페이지별 필요 데이터 / 보안팀: 계정·역할 구조 및 보안 DB의 필요성'},
+  dev:{goal:'내·외부 웹의 화면 구성과 기능 요구사항을 구체화한다. 실제 코딩은 다음 단계로 미룬다.',
+   items:[['외부·내부 웹 구성','고객·직원 대상 메뉴 및 페이지 목록 확정'],['페이지별 기능','사용자·목적·주요 기능 명시'],['구현 범위','정적 화면과 실제 기능 구현 화면 구분'],['화면 설계','핵심 페이지 레이아웃 및 와이어프레임 작성'],['사용자 이용 흐름','고객·직원의 주요 이용 절차 정의'],['접근권한','역할별 메뉴 및 기능 사용 범위 정의'],['DB 연동 범위','페이지별 필요 데이터 및 연동 대상 정의'],['개발 기술 선정','기술별 활용 목적 및 선정 근거 정리']],
+   out:['내·외부 웹페이지 기능 명세서','핵심 화면 와이어프레임 및 사용자 흐름도','기능 구현 범위표 · 페이지별 DB 매핑표','개발 기능 요구사항 및 기술 선정안'],coop:'PM·DB: 데이터 구조 및 구현 범위 / 보안팀: 인증·인가·로그 요구사항'},
+  security:{goal:'보안 아키텍처와 접근통제 정책, 관제 및 AI 자동화 방향을 정의한다.',
+   items:[['보안 아키텍처','업무 시스템과 보안 솔루션 관계 정의'],['네트워크·서버','망 분리 방향 및 물리·가상 서버 자원 검토'],['정보자산 분류','보호 대상 및 보안 등급 정의 (공개·내부·기밀·극비)'],['접근권한','부서·직급·역할별 허용 및 차단 기준 정의'],['Zero Trust','인증·인가·접근통제 적용 범위 정의'],['보안 검증','격리 환경의 위협 상황·검증 대상·예상 결과 정의'],['보안 관제','수집 로그 및 이상행위 탐지 방향 정의'],['AI 자동화','탐지·분석·대응·승인·알림 흐름 정의'],['보안 DB 검토','별도 DB 구축 이유 및 저장 대상 검토']],
+   out:['보안 아키텍처 · 네트워크 구성도 및 서버 구성안','정보자산 분류표 및 접근권한 매트릭스','보안 검증 시나리오 및 AI 자동화 흐름도','보안 요구사항 및 보안 DB 검토 자료'],coop:'PM·DB: 계정 및 데이터 구조 / 개발팀: 화면·API 권한, 인증 및 로그 요구사항'}}};
+/* 주간 계획 할 일: 공동 업무는 PM(팀장 탭) 소속으로 두되 common 표시로 개요에만 보임 */
+function weekTasks(byName){
+  const out=[];
+  Object.entries(WPLAN).forEach(([ws,P])=>['overview','leader','database','dev','security'].forEach(k=>(P[k]?.items||[]).forEach(([title,crit,who])=>out.push({id:uid(),team:k==='overview'?'leader':k,common:k==='overview',wk:ws,title,req:`WEEK ${String(P.no).padStart(2,'0')}`,prio:'필수',memo:'완료 기준: '+crit,assignee:byName[who||'']||'',start:ws,end:P.end,progress:0}))));
+  return out;
+}
+/* 지금 보여 줄 주간 계획: 오늘이 속한 주, 아니면 다음에 올 주, 다 지났으면 마지막 주 */
+function curPlan(){const t0=today(),ks=Object.keys(WPLAN).sort();const k=ks.find(s=>t0<=WPLAN[s].end)||ks[ks.length-1];return k?{ws:k,...WPLAN[k]}:null}
 function sample(){
   const m=[['은님','#7d6db5','팀장'],['현님','#5b86b8','팀원'],['린님','#c97f9a','팀원'],['민님','#5f9e7c','팀원'],['건님','#d08f55','팀원'],['녕님','#4e9c9c','팀원']].map(([name,color,role])=>({id:uid(),name,color,role,focus:DEFAULT_FOCUS[name]||'',teams:[...(DEFAULT_TEAMS[name]||[])]}));
   const T=(team,title,req,prio,start,end,progress,who='',memo='')=>({id:uid(),team,title,req,prio,memo,assignee:who,start,end,progress});
   const L=m[0].id, byName=Object.fromEntries(m.map(x=>[x.name,x.id]));
-  const out={v:2,seeds:[SEED_ID,PERIOD_ID],project:{name:'프로야구 구단 통합 운영 · AI 보안 자동화',start:'2026-12-07',end:'2027-02-14'},members:m,personal:[],cover:'#9fb1c8',history:{},lastBackup:null,savedAt:null,
+  const out={v:2,seeds:[SEED_ID,PERIOD_ID,WEEK1_ID],project:{name:'프로야구 구단 통합 운영 · AI 보안 자동화',start:'2026-12-07',end:'2027-02-14'},members:m,personal:[],cover:'#9fb1c8',history:{},lastBackup:null,savedAt:null,
   weeks:SAMPLE_GOALS.map((goal,i)=>({goal,target:SAMPLE_TARGETS[i],done:i===0})),
   tasks:[
    T('leader','요구사항 명세서 v2.0 작성','SRS','필수','2026-12-07','2026-12-10',100,L),
@@ -386,7 +421,7 @@ function sample(){
    T('security','Wazuh 로그 수집 · 탐지 규칙','SOC-01~03 · BLD-08','필수','2027-01-11','2027-01-31',0),
    T('security','Shuffle · AI Agent 대응 흐름','AI-01~08 · BLD-09','필수','2027-01-18','2027-02-05',0),
    T('security','모의해킹 · 개선 후 재시험','BLD-06 · T01~T14','필수','2027-01-25','2027-02-10',0)]};
-  out.tasks.push(...directionTasks(byName));
+  out.tasks.push(...directionTasks(byName),...weekTasks(byName));
   return out;
 }
 let storageOK=true, S;
@@ -399,7 +434,7 @@ function migrate(d){
   const o={v:2,project:{...b.project,...(d.project||{})},
     members:(Array.isArray(d.members)?d.members:[]).map(m=>({id:m.id||uid(),u:+m.u||0,name:String(m.name||'이름 없음'),color:m.color||'#6e7184',role:m.role==='팀장'?'팀장':'팀원',focus:typeof m.focus==='string'?m.focus:(DEFAULT_FOCUS[m.name]||''),teams:(Array.isArray(m.teams)?m.teams:[]).filter(t=>WORK.some(w=>w.id===t))})),
     personal:(Array.isArray(d.personal)?d.personal:[]).filter(p=>p&&p.member&&p.team).map(p=>({id:p.id||uid(),u:+p.u||0,member:p.member,team:p.team,text:String(p.text||''),due:p.due||'',done:!!p.done})),
-    tasks:(Array.isArray(d.tasks)?d.tasks:[]).map(t=>({id:t.id||uid(),u:+t.u||0,team:WORK.some(w=>w.id===t.team)?t.team:'leader',title:String(t.title||'제목 없음'),req:String(t.req||''),prio:t.prio==='필수'||t.prio==='확장'?t.prio:'',memo:t.memo||'',assignee:t.assignee||'',start:t.start||today(),end:t.end||t.start||today(),progress:clamp(t.progress)})),
+    tasks:(Array.isArray(d.tasks)?d.tasks:[]).map(t=>({id:t.id||uid(),u:+t.u||0,team:WORK.some(w=>w.id===t.team)?t.team:'leader',title:String(t.title||'제목 없음'),req:String(t.req||''),prio:t.prio==='필수'||t.prio==='확장'?t.prio:'',memo:t.memo||'',assignee:t.assignee||'',start:t.start||today(),end:t.end||t.start||today(),progress:clamp(t.progress),...(t.wk?{wk:String(t.wk)}:{}),...(t.common?{common:true}:{})})),
     cover:/^#[0-9a-f]{6}$/i.test(d.cover||'')?d.cover:'#9fb1c8',
     history:d.history&&typeof d.history==='object'?d.history:{},weeks:Array.isArray(d.weeks)?d.weeks:[],lastBackup:d.lastBackup||null,savedAt:d.savedAt||null,autoDownload:!!d.autoDownload,deleted:d.deleted&&typeof d.deleted==="object"?d.deleted:{},projectU:+d.projectU||0};
   if(o.members.every(m=>!m.teams.length)) o.members.forEach(m=>{m.teams=[...(DEFAULT_TEAMS[m.name]||[])]});
@@ -420,6 +455,12 @@ function migrate(d){
     const known=new Set([...OLD_GOALS,...PREV_GOALS,...SAMPLE_GOALS]);
     if(o.weeks.every(w=>!w||!w.goal||known.has(w.goal))) o.weeks=SAMPLE_GOALS.map((goal,i)=>({goal,target:SAMPLE_TARGETS[i],done:i===0}));
     o.seeds.push(PERIOD_ID);
+  }
+  if(!o.seeds.includes(WEEK1_ID)){
+    /* 첫 주차 진행계획 반영: 주간 계획 할 일 추가 (같은 팀·같은 제목의 주간 항목이 있으면 건너뜀) */
+    const byName=Object.fromEntries(o.members.map(x=>[x.name,x.id])), have=new Set(o.tasks.filter(t=>t.wk).map(t=>t.team+'|'+t.title));
+    o.tasks.push(...weekTasks(byName).filter(t=>!have.has(t.team+'|'+t.title)));
+    o.seeds.push(WEEK1_ID);
   }
   return o;
 }
@@ -505,8 +546,8 @@ S=load(); ensureWeeks(); stamp();
 if(!S.savedAt) save();
 
 let view=location.hash.slice(1); if(!TEAMS.some(t=>t.id===view)) view='overview';
-const ui={status:'all',who:'all',gopen:{}};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.hasAttribute&&d.hasAttribute('data-ph')){ui.phOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-wk')){ui.wkOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-tp')){ui.tpOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.dataset&&d.dataset.gd){ui.gopen[d.dataset.gd]=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기'}},true);
+const ui={status:'all',who:'all',gopen:{},fold:{}};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.fold){ui.fold[d.dataset.fold]=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-ph')){ui.phOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-wk')){ui.wkOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-tp')){ui.tpOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.dataset&&d.dataset.gd){ui.gopen[d.dataset.gd]=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기'}},true);
 const member=id=>S.members.find(m=>m.id===id);
 const isLate=t=>t.progress<100&&t.end<today();
 const inTeam=(m,id)=>(id==='leader'&&m.role==='팀장')||m.teams.includes(id);
@@ -550,6 +591,7 @@ function renderOverview(){
     <div class="stat ${late?'w':''}"><b>${late}</b><span>마감 지난 할 일</span></div>
     <div class="stat"><b>${S.weeks.filter(w=>w.done).length} / ${W.length}</b><span>달성한 주차 목표</span></div>
   </div>
+  ${weekSection("overview")}
   <div class="grid2">
     <section><h3>주차별 목표 대비 진행</h3><div class="fig" id="burn"><svg role="img" aria-label="주차별 목표 진행률과 실제 진행률 비교 그래프"></svg></div>
     <div class="legend"><span><i class="p"></i>주차별 목표</span><span><i></i>실제 전체 진행률 (매일 자동 기록)</span></div></section>
@@ -633,15 +675,33 @@ function drawBurn(){
   burnRO?.disconnect(); burnRO=new ResizeObserver(draw); burnRO.observe(s);
 }
 
+/* 이번 주 목표 블록: 목표 문장 · 주간 할 일(체크·진행률) · 산출물 · 협의 */
+function weekSection(key){
+  const P=curPlan(); if(!P||!P[key])return '';
+  const q=P[key], ts=S.tasks.filter(t=>t.wk===P.ws&&(key==='overview'?t.common:(t.team===key&&!t.common)));
+  const v=avg(ts), dn=ts.filter(t=>t.progress>=100).length, t0=today();
+  const when=t0<P.ws?`${days(t0,P.ws)}일 뒤 시작`:t0>P.end?'지난 주':'진행 중';
+  return `<section class="wkp"><div class="wkp-h"><h3>이번 주 목표 <span class="wkp-no">WEEK ${String(P.no).padStart(2,'0')}</span></h3>
+   <span class="wkp-d">${md(P.ws)} ~ ${md(P.end)} · ${esc(P.title)} · ${when}</span><span class="wkp-v">${dn}/${ts.length} 완료 · ${v}%</span></div>
+   <p class="wkp-g">${esc(q.goal)}</p>
+   ${ts.length?`<ul class="list">${ts.slice().sort((a,b)=>(a.progress>=100)-(b.progress>=100)).map(item).join('')}</ul>`:'<div class="empty">이번 주 할 일이 없어요.</div>'}
+   <div class="wkp-m"><div><b>최종 산출물</b><ul>${q.out.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div><div><b>${key==='leader'?'문서 통합 절차':key==='overview'?'진행 방식':'타 팀 협의'}</b><p>${esc(q.coop)}</p></div></div>
+  </section>`;
+}
 function renderTeam(id){
-  const tm=teamOf(id), ts=S.tasks.filter(t=>t.team===id), v=avg(ts);
-  const shown=ts.filter(t=>(ui.status==='all'||(ui.status==='open'?t.progress<100:t.progress>=100))&&(ui.who==='all'||t.assignee===ui.who))
+  const tm=teamOf(id), ts=S.tasks.filter(t=>t.team===id), v=avg(ts), P=curPlan(), full=ts.filter(t=>!(P&&t.wk===P.ws)), fo=!!ui.fold["full-"+id];
+  const shown=full.filter(t=>(ui.status==='all'||(ui.status==='open'?t.progress<100:t.progress>=100))&&(ui.who==='all'||t.assignee===ui.who))
     .sort((p,q)=>(p.progress>=100)-(q.progress>=100)||p.end.localeCompare(q.end));
   const opts=S.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
   const t0=today();
   $('#page').innerHTML=`
   ${themeHead(tm,`<h2>${tm.name}</h2><div class="sub">할 일 ${ts.length}개 · 완료 ${ts.filter(t=>t.progress>=100).length}개</div>`,`<div class="bar" style="--c:${tm.d};min-width:min(260px,100%)"><span>팀 진행률</span><div class="tr"><i style="width:${v}%"></i></div><em>${v}%</em></div>`)}
-  <section><h3>팀 목표</h3>
+  ${weekSection(id)}
+  <section><h3>각자 할 일</h3>
+   <div class="pick"><span class="note" style="margin:0">이 팀 팀원</span>${S.members.map(m=>{const auto=id==='leader'&&m.role==='팀장';return `<button class="pill" data-mteam="${m.id}" aria-pressed="${inTeam(m,id)}" ${auto?'disabled title="팀장은 자동으로 들어가요"':''}>${esc(m.name)}</button>`}).join('')}</div>
+   ${teamMembers(id).length?`<div class="cards">${teamMembers(id).map(m=>pcard(m,id)).join('')}</div>`:'<div class="empty">위 이름을 눌러 이 팀 팀원을 골라 주세요. 고른 사람마다 개인 할 일 칸이 생겨요.</div>'}
+  </section>
+  <section class="fullsec"><details class="gd full" data-fold="full-${id}" ${fo?"open":""}><summary><b>전체 기간 목표</b><span class="gd-m">${full.length}개 · 완료 ${full.filter(t=>t.progress>=100).length}개 · 12월~2월</span><span class="gd-h">${fo?"접기":"펼치기"}</span></summary><div class="full-b">
   <form class="add" id="addForm">
    <input name="title" placeholder="할 일을 적어 주세요" required aria-label="할 일">
    <select name="assignee" aria-label="담당자"><option value="">담당자 없음</option>${opts}</select>
@@ -651,12 +711,9 @@ function renderTeam(id){
   </form>
   <div class="filters">${[['all','전체'],['open','진행 중'],['done','완료']].map(([k,l])=>`<button class="pill" data-st="${k}" aria-pressed="${ui.status===k}">${l}</button>`).join('')}
    <select id="whoF" aria-label="담당자로 거르기"><option value="all">모든 담당자</option>${opts}</select></div>
-  ${shown.length?`<ul class="list">${shown.map(item).join('')}</ul>`:`<div class="empty">${ts.length?'조건에 맞는 할 일이 없어요.':'아직 할 일이 없어요. 위 칸에 첫 할 일을 적어 보세요.'}</div>`}
-  <p class="note">요구사항 ID와 필수/확장 구분은 「수정」에서 넣을 수 있어요.</p></section>
-  <section><h3>각자 할 일</h3>
-   <div class="pick"><span class="note" style="margin:0">이 팀 팀원</span>${S.members.map(m=>{const auto=id==='leader'&&m.role==='팀장';return `<button class="pill" data-mteam="${m.id}" aria-pressed="${inTeam(m,id)}" ${auto?'disabled title="팀장은 자동으로 들어가요"':''}>${esc(m.name)}</button>`}).join('')}</div>
-   ${teamMembers(id).length?`<div class="cards">${teamMembers(id).map(m=>pcard(m,id)).join('')}</div>`:'<div class="empty">위 이름을 눌러 이 팀 팀원을 골라 주세요. 고른 사람마다 개인 할 일 칸이 생겨요.</div>'}
-  </section>`;
+  ${shown.length?`<ul class="list">${shown.map(item).join('')}</ul>`:`<div class="empty">${full.length?"조건에 맞는 할 일이 없어요.":"아직 할 일이 없어요. 위 칸에 첫 할 일을 적어 보세요."}</div>`}
+  <p class="note">요구사항 ID와 필수/확장 구분은 「수정」에서 넣을 수 있어요.</p></div></details></section>
+`;
   $('#whoF').value=S.members.some(m=>m.id===ui.who)?ui.who:'all';
 }
 function pcard(m,id){
