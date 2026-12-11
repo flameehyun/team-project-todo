@@ -143,6 +143,7 @@ section{margin-bottom:32px}
 .total .tr i{display:block;height:100%;border-radius:99px;background:var(--acc)}
 .total .tr s{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink)}
 .total span{grid-column:1/-1;color:var(--mute);font-size:14px}
+.gd.ph{margin-top:10px}.gd.ph .scroll{padding:0 14px 8px}
 .gd.wkd{margin-top:10px}.gd.wkd .weeks{padding:4px 12px 12px}
 .gd.tp{margin-top:12px}.gd.tp .bars{padding:4px 14px 14px}
 .g-today{position:absolute;top:0;bottom:0;width:2px;background:var(--warn);opacity:.6}
@@ -470,7 +471,7 @@ if(!S.savedAt) save();
 
 let view=location.hash.slice(1); if(!TEAMS.some(t=>t.id===view)) view='overview';
 const ui={status:'all',who:'all',gopen:{}};
-document.addEventListener('toggle',e=>{const d=e.target;if(d.hasAttribute&&d.hasAttribute('data-wk')){ui.wkOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-tp')){ui.tpOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.dataset&&d.dataset.gd){ui.gopen[d.dataset.gd]=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기'}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.hasAttribute&&d.hasAttribute('data-ph')){ui.phOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-wk')){ui.wkOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.hasAttribute&&d.hasAttribute('data-tp')){ui.tpOpen=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기';return}if(d.dataset&&d.dataset.gd){ui.gopen[d.dataset.gd]=d.open;const h=d.querySelector('.gd-h');if(h)h.textContent=d.open?'접기':'펼치기'}},true);
 const member=id=>S.members.find(m=>m.id===id);
 const isLate=t=>t.progress<100&&t.end<today();
 const inTeam=(m,id)=>(id==='leader'&&m.role==='팀장')||m.teams.includes(id);
@@ -533,7 +534,8 @@ function renderOverview(){
      return `${ci>=0?`<div class="weeks">${R[ci]}</div>`:'<p class="note">지금은 프로젝트 기간이 아니에요.</p>'}
      <details class="gd wkd" data-wk ${ui.wkOpen?'open':''}><summary><b>${ci>=0?'다른 주차 보기':'전체 주차 보기'}</b><span class="gd-m">${rest.length}개 주차 · 달성 ${dn}/${W.length}</span><span class="gd-h">${ui.wkOpen?'접기':'펼치기'}</span></summary><div class="weeks">${rest.join('')}</div></details>`})()}
    <p class="note">목표 %는 그 주가 끝날 때 전체 진행률이 몇 %여야 하는지예요. 그래프의 점선이 이 값을 따라 그려져요.</p></section>
-  <section><h3>간트차트 · 팀 종합</h3><div class="scroll">${ganttAll()}</div><p class="note">맨 위 막대가 프로젝트 전체 진행률이고, 세로 눈금은 이번 주 목표예요. 아래는 로드맵 단계별 일정이며, 단계 진행률은 담당 팀 할 일 중 그 기간에 걸친 것들의 평균이에요. 빨간 세로선이 오늘이에요.</p>
+  <section><h3>간트차트 · 프로젝트 전체</h3><div class="scroll">${ganttAll()}</div><p class="note">막대가 프로젝트 전체 진행률이고, 세로 눈금은 이번 주 목표, 빨간 세로선은 오늘이에요.</p>
+  <details class="gd ph" data-ph ${ui.phOpen?"open":""}><summary><b>단계별 일정 보기</b><span class="gd-m">로드맵 ${PHASES.length}단계</span><span class="gd-h">${ui.phOpen?"접기":"펼치기"}</span></summary><div class="scroll">${ganttAll("phases")}</div><p class="note" style="padding:0 14px 12px">단계 진행률은 담당 팀 할 일 중 그 기간에 걸친 것들의 평균이에요.</p></details>
   <h3 class="sub3">팀별 간트차트</h3><div class="gds">${ganttTeams()}</div><p class="note">팀 이름을 눌러 열고 닫아요. 막대를 누르면 할 일을 수정할 수 있어요.</p></section>
   <p class="note">할 일과 주차 목표는 요구사항 명세서 v2.0을 바탕으로 나눈 초안이에요. 명세서에 담당자가 「협의 후 지정」으로 되어 있어 팀장 업무만 담당자를 넣었어요.</p>`;
   drawBurn();
@@ -550,15 +552,16 @@ function gAxis(ts){
 const PHASES=[['기획 · 화면','2026-12-07','2026-12-18',['leader']],['DB 상세 설계','2026-12-18','2026-12-25',['database']],['웹 · DB 구현','2026-12-25','2027-01-08',['dev','database']],
  ['보안 인프라','2026-12-18','2027-01-08',['security']],['SIEM · SOAR · AI','2027-01-08','2027-01-22',['security']],['통합 검증 · 개선','2027-01-22','2027-01-29',['leader','database','dev','security']],['보고서 · 발표','2027-01-29','2027-02-14',['leader']]];
 /* 팀 종합 간트: 맨 위 프로젝트 전체 막대(전체 진행률) + 단계별 막대 */
-function ganttAll(){
+function ganttAll(part){
   const P=S.project, A=gAxis(S.tasks), all=avg(S.tasks), W=weekList(), t0=today(), ci=W.findIndex(w=>w.s<=t0&&t0<=w.e), cur=ci>=0?S.weeks[ci]:null;
   const bar=(s,e,c,v,big,title)=>`<span class="g-bar ${big?'g-big':''}" style="--c:${c};left:${A.x(s)}%;width:${Math.max(.8,(days(s,e)+1)/A.N*100)}%" title="${title}"><i style="width:${v}%"></i>${big?`<em>${v}%</em>`:''}</span>`;
   const tick=cur?`<i class="g-goal" style="left:${A.x(P.start)+(days(P.start,P.end)+1)/A.N*100*cur.target/100}%" title="이번 주 목표 ${cur.target}%"></i>`:'';
+  if(part==="phases"){return A.wrap(PHASES.map(phaseRow).join(""))}
   let rows=`<div class="g-row g-sum g-total"><div class="g-lab"><b>프로젝트 전체</b><small>${all}%${cur?` · 목표 ${cur.target}%`:''}</small></div><div class="g-trk">${A.tline}${bar(P.start,P.end,'var(--acc)',all,true,`전체 진행률 ${all}%`)}${tick}</div></div>`;
-  rows+=PHASES.map(([name,s,e,teams])=>{
-    const g=S.tasks.filter(t=>teams.includes(t.team)&&t.start<=e&&t.end>=s), v=avg(g), c=teamOf(teams.length>1?'overview':teams[0]);
-    return `<div class="g-row g-sum"><div class="g-lab" title="${name}"><span class="g-dot" style="background:${c.d}"></span>${name}<small>${teams.length>1?'전체':teamOf(teams[0]).name}</small></div><div class="g-trk">${A.tline}${bar(s,e,c.d,v,true,`${name} · ${md(s)}~${md(e)} · 할 일 ${g.length}개 평균 ${v}%`)}</div></div>`}).join('');
   return A.wrap(rows);
+  function phaseRow([name,s,e,teams]){
+    const g=S.tasks.filter(t=>teams.includes(t.team)&&t.start<=e&&t.end>=s), v=avg(g), c=teamOf(teams.length>1?'overview':teams[0]);
+    return `<div class="g-row g-sum"><div class="g-lab" title="${name}"><span class="g-dot" style="background:${c.d}"></span>${name}<small>${teams.length>1?'전체':teamOf(teams[0]).name}</small></div><div class="g-trk">${A.tline}${bar(s,e,c.d,v,true,`${name} · ${md(s)}~${md(e)} · 할 일 ${g.length}개 평균 ${v}%`)}</div></div>`}
 }
 /* 팀별: 할 일마다 한 줄 */
 function gantt(id){
